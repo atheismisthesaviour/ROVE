@@ -1,0 +1,6 @@
+{
+  "name": "SPARK — The Student Discovery Companion",
+  "description": "An AI-powered companion that helps college students discover what genuinely interests them through low-pressure exploration missions and reflection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

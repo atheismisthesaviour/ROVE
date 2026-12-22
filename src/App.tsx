@@ -1,3 +1,4 @@
+import PhoneHero from './components/PhoneHero';
 import { useCallback, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
@@ -9,6 +10,9 @@ import { SparkRoadmapFooter } from './components/SparkRoadmapFooter';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// The copy of the site running inside the phone
+const embedded = new URLSearchParams(window.location.search).has('embed');
+
 export default function App() {
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -17,7 +21,7 @@ export default function App() {
     let lenis: Lenis | null = null;
     let tickerCb: ((time: number) => void) | null = null;
 
-    if (!mq.matches) {
+    if (!mq.matches && !embedded) {
       lenis = new Lenis({
         lerp: 0.085,
         wheelMultiplier: 0.95,
@@ -71,6 +75,7 @@ export default function App() {
 
   return (
     <div className="min-h-[100svh] bg-wall text-ink">
+      {!embedded && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && <PhoneHero />}
       <HeroHandshakeCanvas />
       <main>
         <SparkEditorialSections />

@@ -118,14 +118,15 @@ export const SparkEditorialSections: React.FC = () => {
         } else {
           gsap.fromTo(
             words,
-            { yPercent: 115, opacity: 0 },
+            { yPercent: 115, rotate: 4, opacity: 0 },
             {
               yPercent: 0,
+              rotate: 0,
               opacity: 1,
-              duration: 0.7,
-              stagger: 0.045,
-              ease: 'power3.out',
-              scrollTrigger: { trigger: el, start: 'top 86%', once: true },
+              stagger: 0.08,
+              ease: 'power2.out',
+              // Words follow the scroll, in both directions
+              scrollTrigger: { trigger: el, start: 'clamp(top 92%)', end: 'clamp(top 60%)', scrub: 0.6 },
             }
           );
         }
@@ -149,12 +150,13 @@ export const SparkEditorialSections: React.FC = () => {
 
         gsap.fromTo(
           row,
-          { y: 24, opacity: 0 },
+          { x: idx % 2 ? 32 : -32, y: 24, opacity: 0 },
           {
+            x: 0,
             y: 0,
             opacity: 1,
             duration: 0.6,
-            delay: 0.06 * idx,
+            delay: 0.06 * (idx % 3),
             ease: 'power3.out',
             scrollTrigger: {
               trigger: row,
@@ -202,7 +204,7 @@ export const SparkEditorialSections: React.FC = () => {
                   trigger: el,
                   start: 'top bottom',
                   end: 'bottom top',
-                  scrub: true,
+                  scrub: 0.8,
                 },
               }
             );
@@ -220,7 +222,7 @@ export const SparkEditorialSections: React.FC = () => {
         const getDistance = () => Math.max(0, listEl.scrollWidth - viewportEl.clientWidth);
         if (getDistance() <= 8) return;
 
-        gsap.to(listEl, {
+        const track = gsap.to(listEl, {
           x: () => -getDistance(),
           ease: 'none',
           scrollTrigger: {
@@ -228,10 +230,30 @@ export const SparkEditorialSections: React.FC = () => {
             start: 'top top',
             end: () => `+=${Math.max(520, 1.15 * getDistance())}`,
             pin: true,
-            scrub: 0.5,
+            scrub: 0.8,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
+        });
+
+        // Each card grows into focus as it enters from the right
+        gsap.utils.toArray<HTMLElement>(listEl.children).forEach((card) => {
+          gsap.fromTo(
+            card,
+            { scale: 0.9, opacity: 0.4 },
+            {
+              scale: 1,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                containerAnimation: track,
+                start: 'left 98%',
+                end: 'left 70%',
+                scrub: true,
+              },
+            }
+          );
         });
       });
     }, root);

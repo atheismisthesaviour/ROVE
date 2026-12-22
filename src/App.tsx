@@ -19,7 +19,8 @@ export default function App() {
 
     if (!mq.matches) {
       lenis = new Lenis({
-        lerp: 0.1,
+        lerp: 0.085,
+        wheelMultiplier: 0.95,
         smoothWheel: true,
       });
       lenisRef.current = lenis;
@@ -32,6 +33,18 @@ export default function App() {
       gsap.ticker.lagSmoothing(0);
     }
 
+    // Thin reading-progress bar at the top of the page
+    const bar = document.createElement('div');
+    bar.setAttribute('aria-hidden', 'true');
+    bar.style.cssText =
+      'position:fixed;top:0;left:0;width:100%;height:3px;z-index:100;pointer-events:none;background:currentColor;transform-origin:0 50%;transform:scaleX(0)';
+    document.body.appendChild(bar);
+    const progress = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => gsap.set(bar, { scaleX: self.progress }),
+    });
+
     const onOrientationChange = () => ScrollTrigger.refresh();
     window.addEventListener('orientationchange', onOrientationChange);
     document.fonts?.ready.then(() => {
@@ -39,6 +52,8 @@ export default function App() {
     });
 
     return () => {
+      progress.kill();
+      bar.remove();
       window.removeEventListener('orientationchange', onOrientationChange);
       if (tickerCb) gsap.ticker.remove(tickerCb);
       lenis?.destroy();
